@@ -29,11 +29,32 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            gameTimer = new System.Windows.Forms.Timer(components);
+            SuspendLayout();
+            // 
+            // gameTimer
+            // 
+            gameTimer.Interval = 20;
+            gameTimer.Tick += gameTimer_Tick;
+            // 
+            // Form1
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Text = "Form1";
+            ClientSize = new Size(402, 593);
+            DoubleBuffered = true;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            KeyPreview = true;
+            MaximizeBox = false;
+            Name = "Form1";
+            Text = "Flappy Bird";
+            Paint += Form1_Paint;
+            KeyDown += Form1_KeyDown;
+            ResumeLayout(false);
         }
 
         #endregion
+
+        private System.Windows.Forms.Timer gameTimer;
     }
 }
