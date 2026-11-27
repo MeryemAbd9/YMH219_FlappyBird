@@ -57,7 +57,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(402, 593);
+            ClientSize = new Size(462, 673);
             Controls.Add(btnPlay);
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;

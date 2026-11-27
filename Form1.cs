@@ -14,8 +14,8 @@ namespace YMH219_FlappyBird
         Random rnd = new Random();             // rastgele sayı üretici
         const int pipeWidth = 64;              // boru genişliği
         const int gapSize = 160;               // iki boru arasındaki boşluk
-         float pipeSpeed = 3;             // boruların kayma hızı
-        int tickCount = 0;                     // kaç tık geçti
+        const int pipeDistance = 230;          // iki boru arasındaki yatay mesafe
+        float pipeSpeed = 3;                   // boruların kayma hızı (zamanla artar)
 
         // Oyunun durumları
         enum GameState { Ready, Playing, Over }
@@ -35,6 +35,12 @@ namespace YMH219_FlappyBird
 
             // Önceki en iyi puanı dosyadan oku
             LoadHighScore();
+
+            // Butonu yatayda ortala
+            btnPlay.Left = (ClientSize.Width - btnPlay.Width) / 2;
+
+            // Kuş başlangıçta ekranın ortasında dursun
+            birdY = ClientSize.Height / 2f - birdSize;
         }
 
         private void gameTimer_Tick(object sender, EventArgs e)
@@ -45,9 +51,8 @@ namespace YMH219_FlappyBird
             // Kuş hızı kadar hareket eder
             birdY += velocity;
 
-            // Her 90 tıkta bir yeni boru ekle
-            tickCount++;
-            if (pipes.Count == 0 || pipes[pipes.Count - 1].X < ClientSize.Width - 230)
+            // Son boru yeterince uzaklaştıysa yeni boru ekle
+            if (pipes.Count == 0 || pipes[pipes.Count - 1].X < ClientSize.Width - pipeDistance)
             {
                 Pipe p = new Pipe();
                 p.X = ClientSize.Width;
@@ -112,7 +117,7 @@ namespace YMH219_FlappyBird
             // 2) Bulutlar: yan yana açık renkli daireler
             using (Brush cloud = new SolidBrush(Color.FromArgb(232, 248, 222)))
             {
-                for (int i = 0; i < 9; i++)
+                for (int i = 0; i < 10; i++)
                 {
                     g.FillEllipse(cloud, i * 55 - 30, groundY - 170 + (i % 2) * 18, 100, 80);
                 }
@@ -122,7 +127,7 @@ namespace YMH219_FlappyBird
             // 3) Çalılar: yeşil daireler
             using (Brush bush = new SolidBrush(Color.FromArgb(94, 226, 112)))
             {
-                for (int i = 0; i < 12; i++)
+                for (int i = 0; i < 14; i++)
                 {
                     g.FillEllipse(bush, i * 40 - 20, groundY - 45, 70, 70);
                 }
@@ -151,7 +156,7 @@ namespace YMH219_FlappyBird
                 g.DrawLine(line, 0, groundY, w, groundY);
             }
 
-            
+            // 6) Kuş
             DrawBird(g);
 
             // 7) Ekran yazıları (duruma göre)
@@ -170,7 +175,7 @@ namespace YMH219_FlappyBird
             if (state == GameState.Over)
             {
                 // Oyun bitti paneli: yarı saydam lacivert kutu
-                Rectangle panel = new Rectangle(50, 120, w - 100, 225); ;
+                Rectangle panel = new Rectangle(50, 120, w - 100, 225);
                 using (Brush bg = new SolidBrush(Color.FromArgb(210, 20, 33, 61)))
                 {
                     g.FillRectangle(bg, panel);
@@ -207,15 +212,14 @@ namespace YMH219_FlappyBird
         // Oyunu (yeniden) başlat: her şeyi sıfırla
         private void StartGame()
         {
-            birdY = 250;                 // kuş ortaya
-            velocity = 0;                // hız sıfır
-            pipes.Clear();               // tüm boruları sil
-            score = 0;                   // puan sıfır
-            pipeSpeed = 3;
-            tickCount = 0;               // sayaç sıfır
-            state = GameState.Playing;   // durum: oynuyor
-            btnPlay.Visible = false;     // butonu gizle
-            gameTimer.Start();           // oyunu başlat
+            birdY = ClientSize.Height / 2f - birdSize;   // kuş ortaya
+            velocity = 0;                                // hız sıfır
+            pipes.Clear();                               // tüm boruları sil
+            score = 0;                                   // puan sıfır
+            pipeSpeed = 3;                               // hız başa dönsün
+            state = GameState.Playing;                   // durum: oynuyor
+            btnPlay.Visible = false;                     // butonu gizle
+            gameTimer.Start();                           // oyunu başlat
         }
 
         // Oyunu bitir
