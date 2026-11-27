@@ -2,12 +2,20 @@ namespace YMH219_FlappyBird
 {
     public partial class Form1 : Form
     {
-        // Kusun bilgileri
-        float birdY = 250; // kusun dikey konumu 
-        float velocity = 0; // kusun hızı 
-        const float gravity = 0.5f; // yerçekimi (her tıkta hız bu kadar artar )
-        const int birdX = 80; // kusun yatay konumu 
-        const int birdSize = 30; // kusun boyutu
+        // Kuşun bilgileri
+        float birdY = 250;            // kuşun dikey konumu
+        float velocity = 0;           // kuşun hızı
+        const float gravity = 0.5f;   // yerçekimi (her tıkta hız bu kadar artar)
+        const int birdX = 80;         // kuşun yatay konumu
+        const int birdSize = 30;      // kuşun boyutu
+
+        // Boru bilgileri
+        List<Pipe> pipes = new List<Pipe>();   // ekrandaki tüm borular
+        Random rnd = new Random();             // rastgele sayı üretici
+        const int pipeWidth = 64;              // boru genişliği
+        const int gapSize = 160;               // iki boru arasındaki boşluk
+        const float pipeSpeed = 3;             // boruların kayma hızı
+        int tickCount = 0;                     // kaç tık geçti
 
         public Form1()
         {
@@ -17,13 +25,32 @@ namespace YMH219_FlappyBird
 
         private void gameTimer_Tick(object sender, EventArgs e)
         {
-            //yerçekimi (her tıkta bir artar)
+            // Yerçekimi (her tıkta hız biraz artar)
             velocity += gravity;
 
-            // kus hızı kadar hareket eder 
+            // Kuş hızı kadar hareket eder
             birdY += velocity;
 
-            // ekranı yeniden çiz
+            // Her 90 tıkta bir yeni boru ekle
+            tickCount++;
+            if (tickCount % 90 == 0)
+            {
+                Pipe p = new Pipe();
+                p.X = ClientSize.Width;
+                p.GapY = rnd.Next(60, ClientSize.Height - 80 - gapSize - 60);
+                pipes.Add(p);
+            }
+
+            // Tüm boruları biraz sola kaydır
+            foreach (Pipe p in pipes)
+            {
+                p.X -= pipeSpeed;
+            }
+
+            // Ekrandan çıkan boruları sil
+            pipes.RemoveAll(p => p.X + pipeWidth < 0);
+
+            // Ekranı yeniden çiz
             Invalidate();
         }
 
@@ -57,6 +84,18 @@ namespace YMH219_FlappyBird
                 }
             }
 
+            // Borular: her boru için üstte ve altta bir parça çiz
+            foreach (Pipe p in pipes)
+            {
+                // Üst boru: ekranın tepesinden boşluğa kadar
+                DrawPipe(g, (int)p.X, 0, p.GapY, true);
+
+                // Alt boru: boşluğun altından zemine kadar
+                int bottomY = p.GapY + gapSize;
+                DrawPipe(g, (int)p.X, bottomY, groundY - bottomY, false);
+            }
+
+
             // 4) Zemin: kum rengi + üstte çimen şeridi
             using (Brush sand = new SolidBrush(Color.FromArgb(222, 216, 149)))
             using (Brush grass = new SolidBrush(Color.FromArgb(115, 191, 46)))
@@ -73,12 +112,46 @@ namespace YMH219_FlappyBird
         private void Form1_KeyDown(object sender, KeyEventArgs e)
         {
             // Boşluk tuşuna basıldığında kuş zıplasın
-            if (e.KeyCode == Keys.Space) {
-
+            if (e.KeyCode == Keys.Space)
+            {
                 velocity = -8; // yukarı doğru hız ver
-            
             }
-               
+        }
+        // Bir boruyu çizer: gövde + başlık
+        private void DrawPipe(Graphics g, int x, int y, int height, bool isTop)
+        {
+            Color light = Color.FromArgb(160, 220, 80);   // açık yeşil
+            Color dark = Color.FromArgb(80, 140, 40);     // koyu yeşil
+
+            using (Pen outline = new Pen(Color.FromArgb(84, 56, 71), 2))
+            {
+                // Gövde: soldan sağa açıktan koyuya geçiş
+                Rectangle body = new Rectangle(x, y, pipeWidth, height);
+                using (var brush = new System.Drawing.Drawing2D.LinearGradientBrush(body, light, dark, 0f))
+                {
+                    g.FillRectangle(brush, body);
+                }
+                g.DrawRectangle(outline, body);
+
+                // Başlık: gövdeden biraz daha geniş
+                int capHeight = 26;
+                int capY = isTop ? y + height - capHeight : y;   // üst boruda altta, alt boruda üstte
+                Rectangle cap = new Rectangle(x - 5, capY, pipeWidth + 10, capHeight);
+                using (var brush = new System.Drawing.Drawing2D.LinearGradientBrush(cap, light, dark, 0f))
+                {
+                    g.FillRectangle(brush, cap);
+                }
+                g.DrawRectangle(outline, cap);
+            }
+        }
+
+
+        // Bir boruyu temsil eden küçük sınıf
+        class Pipe
+        {
+            public float X;        // borunun yatay konumu
+            public int GapY;       // boşluğun başladığı yükseklik
+            public bool Passed;    // kuş bu boruyu geçti mi? (skor için)
         }
     }
 }
