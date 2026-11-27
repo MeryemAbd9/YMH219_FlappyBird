@@ -30,6 +30,7 @@
         {
             components = new System.ComponentModel.Container();
             gameTimer = new System.Windows.Forms.Timer(components);
+            btnPlay = new Button();
             SuspendLayout();
             // 
             // gameTimer
@@ -37,11 +38,27 @@
             gameTimer.Interval = 20;
             gameTimer.Tick += gameTimer_Tick;
             // 
+            // btnPlay
+            // 
+            btnPlay.BackColor = Color.FromArgb(255, 160, 40);
+            btnPlay.Cursor = Cursors.Hand;
+            btnPlay.FlatAppearance.BorderSize = 0;
+            btnPlay.FlatStyle = FlatStyle.Flat;
+            btnPlay.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 162);
+            btnPlay.ForeColor = Color.White;
+            btnPlay.Location = new Point(112, 360);
+            btnPlay.Name = "btnPlay";
+            btnPlay.Size = new Size(180, 56);
+            btnPlay.TabIndex = 0;
+            btnPlay.Text = "Başla";
+            btnPlay.UseVisualStyleBackColor = false;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(402, 593);
+            Controls.Add(btnPlay);
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             KeyPreview = true;
@@ -56,5 +73,6 @@
         #endregion
 
         private System.Windows.Forms.Timer gameTimer;
+        private Button btnPlay;
     }
 }
