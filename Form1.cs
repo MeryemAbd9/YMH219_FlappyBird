@@ -16,6 +16,8 @@ namespace YMH219_FlappyBird
         const int gapSize = 160;               // iki boru arasındaki boşluk
         const float pipeSpeed = 3;             // boruların kayma hızı
         int tickCount = 0;                     // kaç tık geçti
+        bool isGameOver = false;
+        int score = 0;
 
         public Form1()
         {
@@ -45,10 +47,39 @@ namespace YMH219_FlappyBird
             foreach (Pipe p in pipes)
             {
                 p.X -= pipeSpeed;
+
+                // Kuş bu boruyu geçtiyse (ve daha önce sayılmadıysa) puan ver
+                if (!p.Passed && p.X + pipeWidth < birdX)
+                {
+                    p.Passed = true;
+                    score++;
+                }
             }
 
             // Ekrandan çıkan boruları sil
             pipes.RemoveAll(p => p.X + pipeWidth < 0);
+
+            // Kuşun etrafındaki görünmez kutu
+            Rectangle bird = new Rectangle(birdX, (int)birdY, birdSize, birdSize);
+            int groundY = ClientSize.Height - 80;
+
+            // Zemine veya tavana çarptı mı?
+            if (birdY + birdSize >= groundY || birdY < 0)
+            {
+                GameOver();
+            }
+
+            // Borulardan birine çarptı mı?
+            foreach (Pipe p in pipes)
+            {
+                Rectangle top = new Rectangle((int)p.X, 0, pipeWidth, p.GapY);
+                Rectangle bottom = new Rectangle((int)p.X, p.GapY + gapSize, pipeWidth, groundY);
+
+                if (bird.IntersectsWith(top) || bird.IntersectsWith(bottom))
+                {
+                    GameOver();
+                }
+            }
 
             // Ekranı yeniden çiz
             Invalidate();
@@ -107,6 +138,18 @@ namespace YMH219_FlappyBird
 
             // 5) Kuş (şimdilik sarı top)
             g.FillEllipse(Brushes.Gold, birdX, birdY, birdSize, birdSize);
+
+            // Puanı ekranın üst ortasına yaz
+            using (Font scoreFont = new Font("Segoe UI", 36, FontStyle.Bold))
+            {
+                string text = score.ToString();
+                SizeF size = g.MeasureString(text, scoreFont);
+                float x = (w - size.Width) / 2;   // ortala
+
+                // Önce koyu gölge, sonra üstüne beyaz yazı
+                g.DrawString(text, scoreFont, Brushes.Black, x + 3, 33);
+                g.DrawString(text, scoreFont, Brushes.White, x, 30);
+            }
         }
 
         private void Form1_KeyDown(object sender, KeyEventArgs e)
@@ -117,6 +160,13 @@ namespace YMH219_FlappyBird
                 velocity = -8; // yukarı doğru hız ver
             }
         }
+
+        private void GameOver()
+        {
+            isGameOver = true;
+            gameTimer.Stop();
+        }
+
         // Bir boruyu çizer: gövde + başlık
         private void DrawPipe(Graphics g, int x, int y, int height, bool isTop)
         {
